@@ -1182,7 +1182,7 @@
                 const downloadBtn = card.querySelector('.download-btn');
                 const deleteBtn = card.querySelector('.delete-btn');
                 
-                compressBtn.addEventListener('click', () => compressImage(imageObj.id, true));
+                compressBtn.addEventListener('click', () => compressImage(imageObj.id));
                 aiEnhanceBtn.addEventListener('click', () => aiEnhanceImage(imageObj.id));
                 downloadBtn.addEventListener('click', () => downloadImage(imageObj.id));
                 deleteBtn.addEventListener('click', () => deleteImage(imageObj.id));
@@ -1215,12 +1215,7 @@
                 }
             }
             
-            function compressImage(imageId, openAd = true) {
-                // Open advertisement in new tab if requested
-                if (openAd) {
-                    window.open('https://otieu.com/4/9838072', '_blank');
-                }
-                
+            function compressImage(imageId) {
                 const imageObj = images.find(img => img.id === imageId);
                 if (!imageObj || imageObj.isCompressed) return;
                 
@@ -1503,9 +1498,6 @@
             }
             
             function compressAllImages() {
-                // Open advertisement in new tab once
-                window.open('https://otieu.com/4/9838072', '_blank');
-                
                 const uncompressedImages = images.filter(img => !img.isCompressed);
                 
                 if (uncompressedImages.length === 0) {
@@ -1519,8 +1511,7 @@
                 
                 let count = 0;
                 uncompressedImages.forEach(imageObj => {
-                    // Pass false to avoid opening ad again for each image
-                    compressImage(imageObj.id, false);
+                    compressImage(imageObj.id);
                     count++;
                     
                     if (count === uncompressedImages.length) {
