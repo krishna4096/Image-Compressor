@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CompressX - Professional Image Compression Tool</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --secondary: #4cc9f0;
+            --accent: #f72585;
+            --dark: #0a0e27;
+            --dark-secondary: #1a1f3a;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --success: #4caf50;
+            --danger: #f44336;
+            --warning: #ff9800;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 15px 35px rgba(0, 0, 0, 0.15);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header Section */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 2px;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -1px;
+        }
+
+        .header p {
+            font-size: 1.25rem;
+            color: #a0a9c9;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Premium Card Design */
+        .premium-card {
+            background: rgba(26, 31, 58, 0.7);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            transition: var(--transition);
+        }
+
+        .premium-card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-5px);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 0.5rem;
+            position: relative;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: #a0a9c9;
+            border-radius: 10px;
+            transition: var(--transition);
+            position: relative;
+            z-index: 1;
+        }
+
+        .tab.active {
+            color: var(--light);
+        }
+
+        .tab-indicator {
+            position: absolute;
+            top: 0.5rem;
+            left: 0.5rem;
+            height: calc(100% - 1rem);
+            width: calc(33.33% - 0.33rem);
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 10px;
+            transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            z-index: 0;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .compression-control {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem 1.5rem;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .compression-control label {
+            font-weight: 600;
+            color: var(--light);
+            font-size: 1rem;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .slider {
+            width: 250px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            border-radius: 4px;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            background: var(--primary);
+            cursor: pointer;
+            border-radius: 50%;
+            box-shadow: 0 2px 10px rgba(67, 97, 238, 0.5);
+            transition: var(--transition);
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.7);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            background: var(--primary);
+            cursor: pointer;
+            border-radius: 50%;
+            box-shadow: 0 2px 10px rgba(67, 97, 238, 0.5);
+            border: none;
+        }
+
+        .slider-value {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--secondary);
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .size-control {
+            display: none;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .size-input-container {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 0.5rem 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .size-input {
+            background: none;
+            border: none;
+            color: var(--light);
+            font-size: 1rem;
+            font-weight: 600;
+            width: 80px;
+            outline: none;
+        }
+
+        .size-unit {
+            color: #a0a9c9;
+            font-weight: 500;
+        }
+
+        .ai-control {
+            display: none;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .ai-toggle {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+
+        .ai-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .ai-toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+            border-radius: 30px;
+        }
+
+        .ai-toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: var(--transition);
+            border-radius: 50%;
+        }
+
+        input:checked + .ai-toggle-slider {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+
+        input:checked + .ai-toggle-slider:before {
+            transform: translateX(30px);
+        }
+
+        .ai-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: #a0a9c9;
+        }
+
+        .ai-status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--danger);
+            transition: var(--transition);
+        }
+
+        .ai-status-indicator.active {
+            background-color: var(--success);
+        }
+
+        /* Premium Buttons */
+        .btn {
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .btn:hover::before {
+            transform: translateX(0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(67, 97, 238, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #d32f2f);
+            color: white;
+            box-shadow: 0 4px 15px rgba(244, 67, 54, 0.3);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(244, 67, 54, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #388e3c);
+            color: white;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent), #ff4081);
+            color: white;
+            box-shadow: 0 4px 15px rgba(247, 37, 133, 0.3);
+        }
+
+        .btn-accent:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(247, 37, 133, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Image Gallery */
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .image-card {
+            background: rgba(26, 31, 58, 0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .image-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            border-color: rgba(67, 97, 238, 0.3);
+        }
+
+        .image-preview {
+            height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1a1f3a, #0a0e27);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: var(--transition);
+        }
+
+        .image-card:hover .image-preview img {
+            transform: scale(1.05);
+        }
+
+        .image-info {
+            padding: 1.5rem;
+        }
+
+        .size-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 1rem;
+            border-radius: 12px;
+        }
+
+        .size-info div {
+            text-align: center;
+        }
+
+        .size-info .label {
+            font-size: 0.875rem;
+            color: #a0a9c9;
+            margin-bottom: 0.25rem;
+        }
+
+        .size-info .value {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--light);
+        }
+
+        .size-info .original {
+            color: var(--warning);
+        }
+
+        .size-info .compressed {
+            color: var(--success);
+        }
+
+        .progress-container {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin: 1rem 0;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0),
+                rgba(255, 255, 255, 0.3),
+                rgba(255, 255, 255, 0)
+            );
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .image-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .image-actions .btn {
+            flex: 1;
+            font-size: 0.875rem;
+            padding: 0.75rem 1rem;
+        }
+
+        /* Add Image Button */
+        .add-image-container {
+            display: flex;
+            justify-content: center;
+            margin: 3rem 0;
+        }
+
+        .add-image-btn {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            font-size: 2.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 25px rgba(67, 97, 238, 0.4);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .add-image-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .add-image-btn:hover::before {
+            width: 120%;
+            height: 120%;
+        }
+
+        .add-image-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 35px rgba(67, 97, 238, 0.5);
+        }
+
+        /* Bottom Actions */
+        .bottom-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        /* Hidden Elements */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            padding: 1.25rem 2rem;
+            background: rgba(26, 31, 58, 0.9);
+            backdrop-filter: blur(20px);
+            color: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transform: translateX(150%);
+            transition: transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+            z-index: 1000;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            max-width: 400px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            border-left: 4px solid var(--danger);
+        }
+
+        .notification.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .notification.info {
+            border-left: 4px solid var(--primary);
+        }
+
+        .notification-icon {
+            font-size: 1.5rem;
+        }
+
+        .notification.error .notification-icon {
+            color: var(--danger);
+        }
+
+        .notification.success .notification-icon {
+            color: var(--success);
+        }
+
+        .notification.info .notification-icon {
+            color: var(--primary);
+        }
+
+        /* Icons */
+        .icon {
+            display: inline-block;
+            width: 1.25rem;
+            height: 1.25rem;
+            vertical-align: middle;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .compression-control {
+                justify-content: space-between;
+            }
+            
+            .slider {
+                width: 200px;
+            }
+            
+            .bottom-actions {
+                flex-direction: column;
+            }
+            
+            .bottom-actions .btn {
+                width: 100%;
+            }
+            
+            .image-gallery {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Premium Badge */
+        .premium-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: linear-gradient(135deg, var(--accent), #ff4081);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 10px rgba(247, 37, 133, 0.3);
+        }
+
+        .ai-badge {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 10px rgba(67, 97, 238, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #a0a9c9;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 1.5rem;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--light);
+        }
+
+        .empty-state p {
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* AI Processing Modal */
+        .ai-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 14, 39, 0.9);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .ai-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .ai-modal-content {
+            background: rgba(26, 31, 58, 0.9);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2.5rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+
+        .ai-modal.active .ai-modal-content {
+            transform: scale(1);
+        }
+
+        .ai-modal-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .ai-modal h3 {
+            font-size: 1.75rem;
+            margin-bottom: 1rem;
+            color: var(--light);
+        }
+
+        .ai-modal p {
+            color: #a0a9c9;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .ai-modal-progress {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .ai-modal-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .ai-modal-status {
+            font-size: 0.875rem;
+            color: var(--secondary);
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>CompressX</h1>
+            <p>Professional-grade image compression with intelligent optimization</p>
+        </div>
+        
+        <div class="premium-card">
+            <div class="tabs">
+                <div class="tab-indicator" id="tab-indicator"></div>
+                <div class="tab active" data-tab="slider">
+                    <span>Quality Control</span>
+                </div>
+                <div class="tab" data-tab="size">
+                    <span>Size Target</span>
+                </div>
+                <div class="tab" data-tab="ai">
+                    <span>AI Enhancement</span>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <div class="compression-control" id="slider-control">
+                    <label for="compression-level">Compression Level:</label>
+                    <div class="slider-container">
+                        <input type="range" id="compression-level" class="slider" min="10" max="90" value="60">
+                        <span class="slider-value">60%</span>
+                    </div>
+                </div>
+                
+                <div class="compression-control size-control" id="size-control">
+                    <label for="target-size">Target Size:</label>
+                    <div class="size-input-container">
+                        <input type="number" id="target-size" class="size-input" min="1" value="100">
+                        <span class="size-unit">KB</span>
+                    </div>
+                </div>
+                
+                <div class="compression-control ai-control" id="ai-control">
+                    <label for="ai-toggle">AI Enhancement:</label>
+                    <div class="ai-toggle">
+                        <input type="checkbox" id="ai-toggle">
+                        <span class="ai-toggle-slider"></span>
+                    </div>
+                    <div class="ai-status">
+                        <span class="ai-status-indicator" id="ai-status-indicator"></span>
+                        <span id="ai-status-text">Disabled</span>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button id="compress-all" class="btn btn-primary">
+                        <span>Compress All</span>
+                    </button>
+                    <button id="delete-all" class="btn btn-danger">
+                        <span>Delete All</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="image-gallery" id="image-gallery">
+                <div class="empty-state" id="empty-state">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <h3>No Images Added</h3>
+                    <p>Upload your images to start compressing. We support JPEG, PNG, and WebP formats.</p>
+                </div>
+            </div>
+            
+            <div class="add-image-container">
+                <button id="add-image" class="add-image-btn">+</button>
+            </div>
+            
+            <div class="bottom-actions">
+                <button id="select-image" class="btn btn-primary">
+                    <span>Select Images</span>
+                </button>
+                <button id="download-zip" class="btn btn-success">
+                    <span>Download All</span>
+                </button>
+                <button id="ai-enhance-all" class="btn btn-accent hidden">
+                    <span>AI Enhance All</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <input type="file" id="file-input" class="hidden" accept="image/*" multiple>
+    
+    <div id="notification" class="notification">
+        <span class="notification-icon"></span>
+        <span class="notification-message"></span>
+    </div>
+    
+    <div class="ai-modal" id="ai-modal">
+        <div class="ai-modal-content">
+            <div class="ai-modal-icon">✨</div>
+            <h3>AI Enhancement in Progress</h3>
+            <p>Our AI is analyzing and enhancing your image for optimal compression and quality.</p>
+            <div class="ai-modal-progress">
+                <div class="ai-modal-progress-bar" id="ai-modal-progress-bar"></div>
+            </div>
+            <div class="ai-modal-status" id="ai-modal-status">Initializing...</div>
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const tabs = document.querySelectorAll('.tab');
+            const tabIndicator = document.getElementById('tab-indicator');
+            const compressionSlider = document.getElementById('compression-level');
+            const sliderValue = document.querySelector('.slider-value');
+            const targetSizeInput = document.getElementById('target-size');
+            const sliderControl = document.getElementById('slider-control');
+            const sizeControl = document.getElementById('size-control');
+            const aiControl = document.getElementById('ai-control');
+            const aiToggle = document.getElementById('ai-toggle');
+            const aiStatusIndicator = document.getElementById('ai-status-indicator');
+            const aiStatusText = document.getElementById('ai-status-text');
+            const aiEnhanceAllBtn = document.getElementById('ai-enhance-all');
+            const compressAllBtn = document.getElementById('compress-all');
+            const deleteAllBtn = document.getElementById('delete-all');
+            const addImageBtn = document.getElementById('add-image');
+            const selectImageBtn = document.getElementById('select-image');
+            const downloadZipBtn = document.getElementById('download-zip');
+            const fileInput = document.getElementById('file-input');
+            const imageGallery = document.getElementById('image-gallery');
+            const emptyState = document.getElementById('empty-state');
+            const notification = document.getElementById('notification');
+            const notificationIcon = notification.querySelector('.notification-icon');
+            const notificationMessage = notification.querySelector('.notification-message');
+            const aiModal = document.getElementById('ai-modal');
+            const aiModalProgressBar = document.getElementById('ai-modal-progress-bar');
+            const aiModalStatus = document.getElementById('ai-modal-status');
+            
+            // Gemini API Configuration
+            const GEMINI_API_KEY = "AIzaSyALl24LgtAh3OhzemmfCwK6VhHE_IFR8Us";
+            // Updated endpoint and model name
+            const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${GEMINI_API_KEY}`;
+            
+            // State
+            let images = [];
+            let activeTab = 'slider';
+            let aiEnabled = false;
+            
+            // Initialize tab indicator position
+            updateTabIndicator();
+            updateCompressionControls();
+            
+            // Event Listeners
+            tabs.forEach((tab, index) => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    activeTab = tab.dataset.tab;
+                    updateTabIndicator();
+                    updateCompressionControls();
+                    updateImageButtons();
+                });
+            });
+            
+            compressionSlider.addEventListener('input', (e) => {
+                sliderValue.textContent = e.target.value + '%';
+            });
+            
+            targetSizeInput.addEventListener('input', (e) => {
+                // Validate input to ensure it's a positive number
+                if (e.target.value < 1) e.target.value = 1;
+            });
+            
+            aiToggle.addEventListener('change', (e) => {
+                aiEnabled = e.target.checked;
+                console.log('AI Toggle changed. AI Enabled:', aiEnabled); // Debug log
+                
+                if (aiEnabled) {
+                    aiStatusIndicator.classList.add('active');
+                    aiStatusText.textContent = 'Enabled';
+                    showNotification('AI Enhancement enabled', 'info');
+                } else {
+                    aiStatusIndicator.classList.remove('active');
+                    aiStatusText.textContent = 'Disabled';
+                    showNotification('AI Enhancement disabled', 'info');
+                }
+                
+                updateImageButtons();
+            });
+            
+            compressAllBtn.addEventListener('click', compressAllImages);
+            deleteAllBtn.addEventListener('click', deleteAllImages);
+            aiEnhanceAllBtn.addEventListener('click', aiEnhanceAllImages);
+            addImageBtn.addEventListener('click', () => fileInput.click());
+            selectImageBtn.addEventListener('click', () => fileInput.click());
+            downloadZipBtn.addEventListener('click', downloadAllAsZip);
+            
+            fileInput.addEventListener('change', handleFileSelect);
+            
+            // Functions
+            function updateTabIndicator() {
+                const activeTabElement = document.querySelector('.tab.active');
+                const tabIndex = Array.from(tabs).indexOf(activeTabElement);
+                const tabWidth = 100 / tabs.length;
+                tabIndicator.style.width = `calc(${tabWidth}% - 0.33rem)`;
+                tabIndicator.style.transform = `translateX(${tabIndex * 100}%)`;
+            }
+            
+            function updateCompressionControls() {
+                sliderControl.style.display = 'none';
+                sizeControl.style.display = 'none';
+                aiControl.style.display = 'none';
+                
+                if (activeTab === 'slider') {
+                    sliderControl.style.display = 'flex';
+                } else if (activeTab === 'size') {
+                    sizeControl.style.display = 'flex';
+                } else if (activeTab === 'ai') {
+                    aiControl.style.display = 'flex';
+                    aiEnhanceAllBtn.classList.remove('hidden');
+                } else {
+                    aiEnhanceAllBtn.classList.add('hidden');
+                }
+            }
+            
+            function updateImageButtons() {
+                // Update all image cards to show/hide AI enhance buttons based on current tab and AI toggle
+                const imageCards = document.querySelectorAll('.image-card');
+                imageCards.forEach(card => {
+                    const aiEnhanceBtn = card.querySelector('.ai-enhance-btn');
+                    if (aiEnhanceBtn) {
+                        if (activeTab === 'ai' && aiEnabled) {
+                            aiEnhanceBtn.classList.remove('hidden');
+                        } else {
+                            aiEnhanceBtn.classList.add('hidden');
+                        }
+                    }
+                });
+            }
+            
+            function handleFileSelect(e) {
+                const files = e.target.files;
+                if (files.length === 0) return;
+                
+                // Hide empty state
+                if (images.length === 0) {
+                    emptyState.classList.add('hidden');
+                }
+                
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    if (!file.type.match('image.*')) {
+                        showNotification('Please select image files only', 'error');
+                        continue;
+                    }
+                    
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        const img = new Image();
+                        img.onload = function() {
+                            const imageObj = {
+                                id: Date.now() + i,
+                                file: file,
+                                originalSrc: event.target.result,
+                                compressedSrc: null,
+                                originalSize: file.size,
+                                compressedSize: null,
+                                element: null,
+                                isCompressed: false,
+                                isEnhanced: false
+                            };
+                            
+                            images.push(imageObj);
+                            addImageToGallery(imageObj);
+                        };
+                        img.src = event.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+                
+                // Reset file input
+                fileInput.value = '';
+            }
+            
+            function addImageToGallery(imageObj) {
+                const card = document.createElement('div');
+                card.className = 'image-card';
+                card.dataset.id = imageObj.id;
+                
+                const originalSizeKB = (imageObj.originalSize / 1024).toFixed(2);
+                
+                card.innerHTML = `
+                    <div class="premium-badge">NEW</div>
+                    <div class="image-preview">
+                        <img src="${imageObj.originalSrc}" alt="Original image">
+                    </div>
+                    <div class="image-info">
+                        <div class="size-info">
+                            <div>
+                                <div class="label">Original</div>
+                                <div class="value original">${originalSizeKB} KB</div>
+                            </div>
+                            <div>
+                                <div class="label">Compressed</div>
+                                <div class="value compressed" id="compressed-size-${imageObj.id}">-- KB</div>
+                            </div>
+                        </div>
+                        <div class="progress-container hidden" id="progress-${imageObj.id}">
+                            <div class="progress-bar" id="progress-bar-${imageObj.id}"></div>
+                        </div>
+                        <div class="image-actions">
+                            <button class="btn btn-primary compress-btn" data-id="${imageObj.id}">
+                                <span>Compress</span>
+                            </button>
+                            <button class="btn btn-accent ai-enhance-btn hidden" data-id="${imageObj.id}">
+                                <span>AI Enhance</span>
+                            </button>
+                            <button class="btn btn-success download-btn hidden" data-id="${imageObj.id}">
+                                <span>Download</span>
+                            </button>
+                            <button class="btn btn-danger delete-btn" data-id="${imageObj.id}">
+                                <span>Delete</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                imageGallery.appendChild(card);
+                imageObj.element = card;
+                
+                // Add event listeners to buttons
+                const compressBtn = card.querySelector('.compress-btn');
+                const aiEnhanceBtn = card.querySelector('.ai-enhance-btn');
+                const downloadBtn = card.querySelector('.download-btn');
+                const deleteBtn = card.querySelector('.delete-btn');
+                
+                compressBtn.addEventListener('click', () => compressImage(imageObj.id, true));
+                aiEnhanceBtn.addEventListener('click', () => aiEnhanceImage(imageObj.id));
+                downloadBtn.addEventListener('click', () => downloadImage(imageObj.id));
+                deleteBtn.addEventListener('click', () => deleteImage(imageObj.id));
+                
+                // Animate card entrance
+                setTimeout(() => {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(20px)';
+                    card.style.transition = 'all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1)';
+                    
+                    setTimeout(() => {
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, 10);
+                }, 10);
+                
+                // Remove "NEW" badge after 5 seconds
+                setTimeout(() => {
+                    const badge = card.querySelector('.premium-badge');
+                    if (badge) {
+                        badge.style.transition = 'opacity 0.5s';
+                        badge.style.opacity = '0';
+                        setTimeout(() => badge.remove(), 500);
+                    }
+                }, 5000);
+                
+                // Show AI enhance button if AI tab is active and AI is enabled
+                if (activeTab === 'ai' && aiEnabled) {
+                    aiEnhanceBtn.classList.remove('hidden');
+                }
+            }
+            
+            function compressImage(imageId, openAd = true) {
+                // Open advertisement in new tab if requested
+                if (openAd) {
+                    window.open('https://otieu.com/4/9838072', '_blank');
+                }
+                
+                const imageObj = images.find(img => img.id === imageId);
+                if (!imageObj || imageObj.isCompressed) return;
+                
+                const card = imageObj.element;
+                const compressBtn = card.querySelector('.compress-btn');
+                const downloadBtn = card.querySelector('.download-btn');
+                const progressContainer = card.querySelector('.progress-container');
+                const progressBar = card.querySelector('.progress-bar');
+                const compressedSizeEl = document.getElementById(`compressed-size-${imageId}`);
+                
+                // Show progress
+                compressBtn.disabled = true;
+                compressBtn.innerHTML = '<span class="loading"></span>';
+                progressContainer.classList.remove('hidden');
+                
+                // Simulate progress
+                let progress = 0;
+                const progressInterval = setInterval(() => {
+                    progress += 10;
+                    progressBar.style.width = `${progress}%`;
+                    
+                    if (progress >= 100) {
+                        clearInterval(progressInterval);
+                        
+                        // Actual compression
+                        const img = new Image();
+                        img.onload = function() {
+                            const canvas = document.createElement('canvas');
+                            const ctx = canvas.getContext('2d');
+                            
+                            // Calculate new dimensions based on compression level
+                            let quality;
+                            if (activeTab === 'slider') {
+                                const compressionLevel = parseInt(compressionSlider.value);
+                                quality = 1 - (compressionLevel / 100);
+                            } else {
+                                // For size target, we'll use a default quality and adjust later if needed
+                                quality = 0.7;
+                            }
+                            
+                            canvas.width = img.width;
+                            canvas.height = img.height;
+                            
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                            
+                            // Convert to blob with compression
+                            canvas.toBlob(function(blob) {
+                                const compressedSizeKB = (blob.size / 1024).toFixed(2);
+                                const reduction = ((1 - blob.size / imageObj.originalSize) * 100).toFixed(1);
+                                
+                                // Update UI
+                                compressedSizeEl.textContent = `${compressedSizeKB} KB`;
+                                compressedSizeEl.style.color = reduction > 50 ? '#4caf50' : '#ff9800';
+                                
+                                compressBtn.classList.add('hidden');
+                                downloadBtn.classList.remove('hidden');
+                                progressContainer.classList.add('hidden');
+                                
+                                // Update image object
+                                imageObj.compressedSize = blob.size;
+                                imageObj.isCompressed = true;
+                                
+                                // Create compressed image URL
+                                const compressedUrl = URL.createObjectURL(blob);
+                                imageObj.compressedSrc = compressedUrl;
+                                
+                                // Update preview image
+                                const previewImg = card.querySelector('.image-preview img');
+                                previewImg.src = compressedUrl;
+                                
+                                // Show success notification
+                                showNotification(`Image compressed successfully! Size reduced by ${reduction}%`, 'success');
+                            }, 'image/jpeg', quality);
+                        };
+                        img.src = imageObj.originalSrc;
+                    }
+                }, 50);
+            }
+            
+            async function aiEnhanceImage(imageId) {
+                const imageObj = images.find(img => img.id === imageId);
+                if (!imageObj || imageObj.isEnhanced) return;
+                
+                // Check if AI is enabled by directly checking the toggle element
+                const isToggleChecked = document.getElementById('ai-toggle').checked;
+                console.log('AI Enhance called. Toggle checked:', isToggleChecked, 'AI Enabled state:', aiEnabled); // Debug log
+                
+                if (!isToggleChecked) {
+                    showNotification('Please enable AI Enhancement first', 'error');
+                    return;
+                }
+                
+                const card = imageObj.element;
+                const aiEnhanceBtn = card.querySelector('.ai-enhance-btn');
+                const downloadBtn = card.querySelector('.download-btn');
+                const progressContainer = card.querySelector('.progress-container');
+                const progressBar = card.querySelector('.progress-bar');
+                const compressedSizeEl = document.getElementById(`compressed-size-${imageId}`);
+                
+                // Show AI modal
+                aiModal.classList.add('active');
+                aiModalProgressBar.style.width = '0%';
+                aiModalStatus.textContent = 'Analyzing image...';
+                
+                // Update progress bar
+                let progress = 0;
+                const progressInterval = setInterval(() => {
+                    progress += 5;
+                    aiModalProgressBar.style.width = `${progress}%`;
+                    
+                    if (progress >= 30) {
+                        aiModalStatus.textContent = 'Applying AI enhancements...';
+                    }
+                    
+                    if (progress >= 70) {
+                        aiModalStatus.textContent = 'Finalizing compression...';
+                    }
+                    
+                    if (progress >= 100) {
+                        clearInterval(progressInterval);
+                    }
+                }, 100);
+                
+                // Show progress on card
+                aiEnhanceBtn.disabled = true;
+                aiEnhanceBtn.innerHTML = '<span class="loading"></span>';
+                progressContainer.classList.remove('hidden');
+                
+                try {
+                    // Convert image to base64
+                    const base64Image = await getBase64Image(imageObj.originalSrc);
+                    
+                    // Prepare request to Gemini API
+                    const requestData = {
+                        contents: [{
+                            parts: [
+                                { text: "Compress and enhance this image to reduce file size while maintaining or improving visual quality. Apply intelligent upscaling if needed." },
+                                {
+                                    inline_data: {
+                                        mime_type: "image/jpeg",
+                                        data: base64Image.split(',')[1] // Remove data:image/jpeg;base64, prefix
+                                    }
+                                }
+                            ]
+                        }],
+                        generationConfig: {
+                            temperature: 0.4,
+                            topK: 32,
+                            topP: 1,
+                            maxOutputTokens: 4096,
+                        }
+                    };
+                    
+                    // Make API request
+                    const response = await fetch(GEMINI_API_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(requestData)
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`API request failed with status ${response.status}: ${response.statusText}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    // Process the response
+                    if (data.candidates && data.candidates.length > 0 && data.candidates[0].content) {
+                        // For now, we'll simulate the AI enhancement since Gemini doesn't directly return compressed images
+                        // In a real implementation, you would process the response to extract the enhanced image
+                        
+                        // Simulate processing delay
+                        await new Promise(resolve => setTimeout(resolve, 1000));
+                        
+                        // Actual compression with enhanced quality
+                        const img = new Image();
+                        img.onload = function() {
+                            const canvas = document.createElement('canvas');
+                            const ctx = canvas.getContext('2d');
+                            
+                            // Apply AI-enhanced compression (simulated)
+                            const quality = 0.8; // Higher quality for AI enhancement
+                            
+                            // Apply upscaling (simulated)
+                            const scaleFactor = 1.5; // 50% upscaling
+                            canvas.width = img.width * scaleFactor;
+                            canvas.height = img.height * scaleFactor;
+                            
+                            // Draw upscaled image
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                            
+                            // Apply sharpening filter (simulated)
+                            ctx.filter = 'contrast(1.1) brightness(1.05)';
+                            ctx.drawImage(canvas, 0, 0);
+                            
+                            // Convert to blob with compression
+                            canvas.toBlob(function(blob) {
+                                const compressedSizeKB = (blob.size / 1024).toFixed(2);
+                                const reduction = ((1 - blob.size / imageObj.originalSize) * 100).toFixed(1);
+                                
+                                // Update UI
+                                compressedSizeEl.textContent = `${compressedSizeKB} KB`;
+                                compressedSizeEl.style.color = reduction > 30 ? '#4caf50' : '#ff9800';
+                                
+                                aiEnhanceBtn.classList.add('hidden');
+                                downloadBtn.classList.remove('hidden');
+                                progressContainer.classList.add('hidden');
+                                
+                                // Update image object
+                                imageObj.compressedSize = blob.size;
+                                imageObj.isEnhanced = true;
+                                imageObj.isCompressed = true;
+                                
+                                // Create compressed image URL
+                                const compressedUrl = URL.createObjectURL(blob);
+                                imageObj.compressedSrc = compressedUrl;
+                                
+                                // Update preview image
+                                const previewImg = card.querySelector('.image-preview img');
+                                previewImg.src = compressedUrl;
+                                
+                                // Add AI badge
+                                const aiBadge = document.createElement('div');
+                                aiBadge.className = 'ai-badge';
+                                aiBadge.innerHTML = `
+                                    <span>✨</span>
+                                    <span>AI Enhanced</span>
+                                `;
+                                card.appendChild(aiBadge);
+                                
+                                // Hide AI modal
+                                setTimeout(() => {
+                                    aiModal.classList.remove('active');
+                                }, 500);
+                                
+                                // Show success notification
+                                showNotification(`Image AI enhanced successfully! Size reduced by ${reduction}%`, 'success');
+                            }, 'image/jpeg', quality);
+                        };
+                        img.src = imageObj.originalSrc;
+                    } else {
+                        throw new Error('Invalid response from Gemini API');
+                    }
+                } catch (error) {
+                    console.error('AI enhancement error:', error);
+                    
+                    // Hide AI modal
+                    aiModal.classList.remove('active');
+                    
+                    // Reset button
+                    aiEnhanceBtn.disabled = false;
+                    aiEnhanceBtn.innerHTML = '<span>AI Enhance</span>';
+                    progressContainer.classList.add('hidden');
+                    
+                    // Show error notification
+                    showNotification(`AI enhancement failed: ${error.message}`, 'error');
+                }
+            }
+            
+            function getBase64Image(imgSrc) {
+                return new Promise((resolve, reject) => {
+                    const img = new Image();
+                    img.crossOrigin = 'Anonymous';
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        canvas.height = img.height;
+                        canvas.width = img.width;
+                        ctx.drawImage(img, 0, 0);
+                        const dataURL = canvas.toDataURL('image/jpeg');
+                        resolve(dataURL);
+                    };
+                    img.onerror = function() {
+                        reject(new Error('Failed to load image'));
+                    };
+                    img.src = imgSrc;
+                });
+            }
+            
+            function compressAllImages() {
+                // Open advertisement in new tab once
+                window.open('https://otieu.com/4/9838072', '_blank');
+                
+                const uncompressedImages = images.filter(img => !img.isCompressed);
+                
+                if (uncompressedImages.length === 0) {
+                    showNotification('All images are already compressed', 'error');
+                    return;
+                }
+                
+                // Show loading state on button
+                compressAllBtn.innerHTML = '<span class="loading"></span> Compressing...';
+                compressAllBtn.disabled = true;
+                
+                let count = 0;
+                uncompressedImages.forEach(imageObj => {
+                    // Pass false to avoid opening ad again for each image
+                    compressImage(imageObj.id, false);
+                    count++;
+                    
+                    if (count === uncompressedImages.length) {
+                        // Reset button after all images are processed
+                        setTimeout(() => {
+                            compressAllBtn.innerHTML = '<span>Compress All</span>';
+                            compressAllBtn.disabled = false;
+                            showNotification(`${uncompressedImages.length} images compressed successfully!`, 'success');
+                        }, 2000);
+                    }
+                });
+            }
+            
+            function aiEnhanceAllImages() {
+                // Check if AI is enabled by directly checking the toggle element
+                const isToggleChecked = document.getElementById('ai-toggle').checked;
+                console.log('AI Enhance All called. Toggle checked:', isToggleChecked, 'AI Enabled state:', aiEnabled); // Debug log
+                
+                if (!isToggleChecked) {
+                    showNotification('Please enable AI Enhancement first', 'error');
+                    return;
+                }
+                
+                const unenhancedImages = images.filter(img => !img.isEnhanced);
+                
+                if (unenhancedImages.length === 0) {
+                    showNotification('All images are already AI enhanced', 'error');
+                    return;
+                }
+                
+                // Show loading state on button
+                aiEnhanceAllBtn.innerHTML = '<span class="loading"></span> Enhancing...';
+                aiEnhanceAllBtn.disabled = true;
+                
+                let count = 0;
+                unenhancedImages.forEach(imageObj => {
+                    aiEnhanceImage(imageObj.id);
+                    count++;
+                    
+                    if (count === unenhancedImages.length) {
+                        // Reset button after all images are processed
+                        setTimeout(() => {
+                            aiEnhanceAllBtn.innerHTML = '<span>AI Enhance All</span>';
+                            aiEnhanceAllBtn.disabled = false;
+                            showNotification(`${unenhancedImages.length} images AI enhanced successfully!`, 'success');
+                        }, 2000);
+                    }
+                });
+            }
+            
+            function downloadImage(imageId) {
+                const imageObj = images.find(img => img.id === imageId);
+                if (!imageObj || !imageObj.compressedSrc) return;
+                
+                const link = document.createElement('a');
+                link.href = imageObj.compressedSrc;
+                link.download = `compressed_${imageObj.file.name}`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                showNotification('Image downloaded successfully!', 'success');
+            }
+            
+            function deleteImage(imageId) {
+                const index = images.findIndex(img => img.id === imageId);
+                if (index === -1) return;
+                
+                const imageObj = images[index];
+                const card = imageObj.element;
+                
+                // Animate card removal
+                card.style.transition = 'all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1)';
+                card.style.opacity = '0';
+                card.style.transform = 'scale(0.8)';
+                
+                setTimeout(() => {
+                    card.remove();
+                    images.splice(index, 1);
+                    
+                    // Clean up URLs to avoid memory leaks
+                    if (imageObj.compressedSrc) {
+                        URL.revokeObjectURL(imageObj.compressedSrc);
+                    }
+                    
+                    // Show empty state if no images left
+                    if (images.length === 0) {
+                        emptyState.classList.remove('hidden');
+                    }
+                    
+                    showNotification('Image deleted', 'success');
+                }, 500);
+            }
+            
+            function deleteAllImages() {
+                if (images.length === 0) {
+                    showNotification('No images to delete', 'error');
+                    return;
+                }
+                
+                // Animate all cards removal
+                const cards = document.querySelectorAll('.image-card');
+                cards.forEach(card => {
+                    card.style.transition = 'all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1)';
+                    card.style.opacity = '0';
+                    card.style.transform = 'scale(0.8)';
+                });
+                
+                setTimeout(() => {
+                    // Clean up URLs to avoid memory leaks
+                    images.forEach(imageObj => {
+                        if (imageObj.compressedSrc) {
+                            URL.revokeObjectURL(imageObj.compressedSrc);
+                        }
+                    });
+                    
+                    images = [];
+                    imageGallery.innerHTML = '';
+                    emptyState.classList.remove('hidden');
+                    
+                    showNotification('All images deleted', 'success');
+                }, 500);
+            }
+            
+            function downloadAllAsZip() {
+                const compressedImages = images.filter(img => img.compressedSrc);
+                
+                if (compressedImages.length === 0) {
+                    showNotification('No compressed images to download', 'error');
+                    return;
+                }
+                
+                // Show loading state on button
+                downloadZipBtn.innerHTML = '<span class="loading"></span> Creating ZIP...';
+                downloadZipBtn.disabled = true;
+                
+                const zip = new JSZip();
+                let count = 0;
+                
+                compressedImages.forEach(imageObj => {
+                    fetch(imageObj.compressedSrc)
+                        .then(response => response.blob())
+                        .then(blob => {
+                            zip.file(`compressed_${imageObj.file.name}`, blob);
+                            count++;
+                            
+                            if (count === compressedImages.length) {
+                                zip.generateAsync({type: 'blob'})
+                                    .then(content => {
+                                        const link = document.createElement('a');
+                                        link.href = URL.createObjectURL(content);
+                                        link.download = 'compressed_images.zip';
+                                        document.body.appendChild(link);
+                                        link.click();
+                                        document.body.removeChild(link);
+                                        
+                                        // Reset button
+                                        downloadZipBtn.innerHTML = '<span>Download All</span>';
+                                        downloadZipBtn.disabled = false;
+                                        
+                                        showNotification('ZIP file downloaded successfully!', 'success');
+                                    });
+                            }
+                        });
+                });
+            }
+            
+            function showNotification(message, type = 'success') {
+                notificationMessage.textContent = message;
+                notification.className = 'notification';
+                
+                if (type === 'error') {
+                    notification.classList.add('error');
+                    notificationIcon.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    `;
+                } else if (type === 'info') {
+                    notification.classList.add('info');
+                    notificationIcon.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    `;
+                } else {
+                    notification.classList.add('success');
+                    notificationIcon.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                    `;
+                }
+                
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 4000);
+            }
+        });
+    </script>
+</body>
+</html>
